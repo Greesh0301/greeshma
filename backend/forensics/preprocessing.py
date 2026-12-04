@@ -1,5 +1,5 @@
 import os
-from typing import Dict, Tuple
+from typing import Dict
 
 try:
     from PIL import Image, ImageOps
@@ -17,13 +17,16 @@ def preprocess_document(image_path: str, preview_out_path: str) -> Dict[str, obj
     img_format = os.path.splitext(image_path)[1].lstrip(".").upper() or "JPEG"
 
     if Image is not None and ImageOps is not None:
-        with Image.open(image_path) as img:
-            img = ImageOps.exif_transpose(img)
-            width, height = img.size
-            img_format = (img.format or img_format).upper()
-            rgb_img = img.convert("RGB")
-            os.makedirs(os.path.dirname(preview_out_path), exist_ok=True)
-            rgb_img.save(preview_out_path, format="JPEG", quality=92)
+        try:
+            with Image.open(image_path) as img:
+                img = ImageOps.exif_transpose(img)
+                width, height = img.size
+                img_format = (img.format or img_format).upper()
+                rgb_img = img.convert("RGB")
+                os.makedirs(os.path.dirname(preview_out_path), exist_ok=True)
+                rgb_img.save(preview_out_path, format="JPEG", quality=92)
+        except Exception:
+            pass
 
     file_size_bytes = os.path.getsize(image_path)
     return {

@@ -27,4 +27,9 @@ def download_report(report_id: str):
     file_path = generate_report_file(report_id)
     if not file_path:
         return jsonify({"error": "Report not found"}), 404
-    return send_file(file_path, as_attachment=True)
+    return send_file(
+        file_path,
+        as_attachment=True,
+        download_name=f"{report_id}-report.pdf",
+        mimetype="application/pdf",
+    )

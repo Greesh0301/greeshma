@@ -383,3 +383,99 @@
   inset: 0;
   pointer-events: none;
 }
+
+/* Plain-Language Explanation Lists & Metadata Charts */
+.reason-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reason-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card-inner);
+  font-size: 12px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.reason-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.reason-dot.high {
+  background: var(--red);
+}
+
+.reason-dot.medium {
+  background: var(--amber);
+}
+
+.reason-dot.low {
+  background: var(--emerald);
+}
+
+.meta-chart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.meta-chart-row {
+  background: var(--bg-card-inner);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 9px 11px;
+}
+
+.meta-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.meta-chart-label {
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.meta-chart-status {
+  font-weight: 600;
+}
+
+.meta-bar-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 9999px;
+  background: rgba(30, 41, 59, 0.85);
+  overflow: hidden;
+}
+
+.meta-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.25s ease;
+}
+
+.meta-chart-note {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+

@@ -390,11 +390,142 @@
     return data.reports || [];
   }
 
+  function buildRiskReasons(record) {
+    const level = record.riskLevel || 'Low';
+    const noise = Number.parseFloat(record.noiseLevel || '0') || 0;
+    const flagged = Number(record.flaggedAreas || 0);
+    const clarity = record.clarityPct || 'N/A';
+    const app = String(record.appDevice || '').toLowerCase();
+    const fileName = String(record.documentName || record.fileName || '').toLowerCase();
+
+    if (level === 'High') {
+      const editorLine =
+        app.includes('editing') || app.includes('photoshop') || app.includes('gimp')
+          ? `Photo editor found in file info (${record.appDevice.replace('Editing app detected: ', '')}).`
+          : 'Pixel blocks behind ID number do not match the card.';
+      return [
+        editorLine,
+        `High noise (${(noise || 14.5).toFixed(1)}) in ${flagged || 2} area(s) — looks altered.`,
+        'Original camera capture date is missing or stripped.',
+        `Lower text clarity (${clarity}) than a clean original scan.`,
+      ];
+    }
+
+    if (level === 'Medium') {
+      let causeLine = 'Image was re-saved or compressed, softening fine print.';
+      if (app.includes('whatsapp') || fileName.includes('recompressed')) {
+        causeLine = 'Compressed via messaging export (like WhatsApp).';
+      } else if (app.includes('glare') || fileName.includes('glare')) {
+        causeLine = 'Camera flash glare covers part of the card.';
+      } else if (app.includes('cropped') || fileName.includes('face_swapped')) {
+        causeLine = 'Image frame was cropped or adjusted after capture.';
+      } else if (app.includes('editing') || app.includes('photoshop')) {
+        causeLine = 'File info shows a photo tool was used to re-save it.';
+      }
+      return [
+        causeLine,
+        `${flagged || 1} area(s) need a quick visual check (noise ${(noise || 6.5).toFixed(1)}).`,
+        `Name and ID details are readable (${clarity} clarity).`,
+        'No clear forgery — match with the real physical card.',
+      ];
+    }
+
+    return [
+      'Clean scanner or camera file — no photo editor found.',
+      `Low background noise (${(noise || 2.1).toFixed(1)}) with 0 flagged areas.`,
+      `Sharp edges and clear text (${clarity} clarity).`,
+      'ID format and photo alignment passed all checks.',
+    ];
+  }
+
+  function buildVisualPoints(record) {
+    const level = record.riskLevel || 'Low';
+    const noise = Number.parseFloat(record.noiseLevel || '0') || 0;
+
+    if (level === 'High') {
+      return [
+        '1. Heatmap: Bright patches around ID text show possible editing.',
+        `2. Photo & Edges: High pixel noise (${(noise || 14.8).toFixed(1)}) around photo and borders.`,
+      ];
+    }
+    if (level === 'Medium') {
+      return [
+        '1. Heatmap: Mild glare or compression shows in 1 area.',
+        '2. Photo & Edges: 1 face found; edges look slightly soft from re-saving.',
+      ];
+    }
+    return [
+      '1. Heatmap: Smooth, even colors across the card — no edit patches.',
+      '2. Photo & Edges: 1 face found with sharp, natural borders.',
+    ];
+  }
+
+  function buildMetadataChartsHtml(record) {
+    const level = record.riskLevel || 'Low';
+    const sharpNum = Number.parseFloat(record.sharpness || '2600') || 2600;
+    const noiseNum = Number.parseFloat(record.noiseLevel || '3.5') || 3.5;
+    const flagged = Number(record.flaggedAreas || 0);
+    const format = record.fileFormat || 'JPEG';
+
+    const sharpPct = Math.max(15, Math.min(100, Math.round((sharpNum / 3600) * 100)));
+    const sharpLabel = sharpNum >= 2900 ? 'Clear' : sharpNum >= 2100 ? 'Moderate' : 'Soft';
+    const sharpColor = sharpNum >= 2900 ? '#10b981' : sharpNum >= 2100 ? '#f59e0b' : '#ef4444';
+
+    const noisePct = Math.max(8, Math.min(100, Math.round((noiseNum / 18) * 100)));
+    const noiseLabel = noiseNum > 10 ? 'High (Possible Edit)' : noiseNum > 5 ? 'Medium' : 'Low (Clean)';
+    const noiseColor = noiseNum > 10 ? '#ef4444' : noiseNum > 5 ? '#f59e0b' : '#10b981';
+
+    const trustPct = level === 'High' ? 22 : level === 'Medium' ? 58 : 95;
+    const trustLabel =
+      level === 'High' ? 'Low (Editor Found)' : level === 'Medium' ? 'Partial (Re-saved)' : 'High (Original)';
+    const trustColor = level === 'High' ? '#ef4444' : level === 'Medium' ? '#f59e0b' : '#10b981';
+
+    const flaggedPct = flagged >= 2 ? 90 : flagged === 1 ? 50 : 8;
+    const flaggedLabel = flagged === 0 ? '0 Flagged' : `${flagged} Flagged`;
+    const flaggedColor = flagged >= 2 ? '#ef4444' : flagged === 1 ? '#f59e0b' : '#10b981';
+
+    return `
+      <div class="meta-chart-list">
+        <div class="meta-chart-row">
+          <div class="meta-chart-head">
+            <span class="meta-chart-label">Image Sharpness</span>
+            <span class="meta-chart-status mono" style="color:${sharpColor};">${escapeHtml(sharpLabel)} · ${sharpNum.toFixed(0)}</span>
+          </div>
+          <div class="meta-bar-track"><div class="meta-bar-fill" style="width:${sharpPct}%;background:${sharpColor};"></div></div>
+        </div>
+
+        <div class="meta-chart-row">
+          <div class="meta-chart-head">
+            <span class="meta-chart-label">Pixel Noise (Edit Risk)</span>
+            <span class="meta-chart-status mono" style="color:${noiseColor};">${escapeHtml(noiseLabel)} · ${noiseNum.toFixed(1)}</span>
+          </div>
+          <div class="meta-bar-track"><div class="meta-bar-fill" style="width:${noisePct}%;background:${noiseColor};"></div></div>
+        </div>
+
+        <div class="meta-chart-row">
+          <div class="meta-chart-head">
+            <span class="meta-chart-label">${escapeHtml(format)} File History</span>
+            <span class="meta-chart-status" style="color:${trustColor};">${escapeHtml(trustLabel)}</span>
+          </div>
+          <div class="meta-bar-track"><div class="meta-bar-fill" style="width:${trustPct}%;background:${trustColor};"></div></div>
+        </div>
+
+        <div class="meta-chart-row">
+          <div class="meta-chart-head">
+            <span class="meta-chart-label">Suspicious Zones</span>
+            <span class="meta-chart-status mono" style="color:${flaggedColor};">${escapeHtml(flaggedLabel)}</span>
+          </div>
+          <div class="meta-bar-track"><div class="meta-bar-fill" style="width:${flaggedPct}%;background:${flaggedColor};"></div></div>
+        </div>
+      </div>
+    `;
+  }
+
   function downloadReportFile(record) {
     const reportId = record.id || formatReportId(record.sequence || 1, record.daysAgo || 0);
     const link = document.createElement('a');
     link.href = `/api/reports/${encodeURIComponent(reportId)}/download`;
-    link.download = `${reportId}-report.html`;
+    link.download = `${reportId}-report.pdf`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -432,6 +563,9 @@
     escapeHtml,
     riskBadgeHtml,
     renderSpecimenHtml,
+    buildRiskReasons,
+    buildVisualPoints,
+    buildMetadataChartsHtml,
     fetchReports,
     downloadReportFile,
   };

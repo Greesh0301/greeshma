@@ -107,7 +107,22 @@
             <div class="kv-row"><span class="kv-key">Evidence Fusion</span><span class="kv-val">${V.escapeHtml(rec.summary)}</span></div>
           </div>
         </div>
-        <div style="margin-top:20px;">
+        <div style="margin-top:16px;">
+          <p style="font-size:12px;font-weight:600;color:#19d3ff;">Why This Is ${V.escapeHtml(rec.riskLevel)} Risk (Key Findings)</p>
+          <ul class="reason-list">
+            ${V.buildRiskReasons(rec)
+              .map(
+                (pt) => `
+              <li class="reason-item">
+                <span class="reason-dot ${rec.riskLevel === 'High' ? 'high' : rec.riskLevel === 'Medium' ? 'medium' : 'low'}"></span>
+                <span>${V.escapeHtml(pt)}</span>
+              </li>
+            `,
+              )
+              .join('')}
+          </ul>
+        </div>
+        <div style="margin-top:16px;">
           <p style="font-size:12px;font-weight:600;color:#19d3ff;">Recommendations</p>
           <ul style="margin:8px 0 0 18px;padding:0;font-size:12px;color:#cbd5e1;line-height:1.6;">
             ${(rec.recommendations || []).map((line) => `<li>${V.escapeHtml(line)}</li>`).join('')}
@@ -128,10 +143,12 @@
       `;
     } else if (activeTab === 'forensic') {
       tabBody = `
-        <div class="kv-list" style="margin-top:0;">
-          <div class="kv-row"><span class="kv-key">Size &amp; Shape</span><span class="kv-val mono">${V.escapeHtml(rec.dimensions)} · ${V.escapeHtml(rec.fileSizeLabel)}</span></div>
-          <div class="kv-row"><span class="kv-key">Dates in File</span><span class="kv-val mono">${V.escapeHtml(rec.exifModified)}</span></div>
-          <div class="kv-row"><span class="kv-key">App / Device</span><span class="kv-val">${V.escapeHtml(rec.appDevice)}</span></div>
+        <p style="font-size:12px;font-weight:600;color:#19d3ff;">Easy Visual Signal Chart</p>
+        ${V.buildMetadataChartsHtml(rec)}
+        <div class="kv-list">
+          <div class="kv-row"><span class="kv-key">Picture Size &amp; Weight</span><span class="kv-val mono">${V.escapeHtml(rec.dimensions)} · ${V.escapeHtml(rec.fileSizeLabel)}</span></div>
+          <div class="kv-row"><span class="kv-key">Saved Dates in File</span><span class="kv-val mono">${V.escapeHtml(rec.exifModified)}</span></div>
+          <div class="kv-row"><span class="kv-key">Camera or App Used</span><span class="kv-val">${V.escapeHtml(rec.appDevice)}</span></div>
         </div>
         <div class="pipeline-grid">
           ${(rec.checks || [])
@@ -165,7 +182,22 @@
             )
             .join('')}
         </div>
-        <p style="margin-top:14px;font-size:12px;color:#94a3b8;">
+        <div style="margin-top:14px;">
+          <p style="font-size:12px;font-weight:600;color:#19d3ff;">Visual &amp; Photo Check Summary (2 Key Points)</p>
+          <ul class="reason-list">
+            ${V.buildVisualPoints(rec)
+              .map(
+                (pt) => `
+              <li class="reason-item">
+                <span class="reason-dot ${rec.riskLevel === 'High' ? 'high' : rec.riskLevel === 'Medium' ? 'medium' : 'low'}"></span>
+                <span>${V.escapeHtml(pt)}</span>
+              </li>
+            `,
+              )
+              .join('')}
+          </ul>
+        </div>
+        <p style="margin-top:12px;font-size:12px;color:#94a3b8;">
           Image sharpness: <span class="mono" style="color:#e2e8f0;">${V.escapeHtml(rec.sharpness)}</span> · Noise level: <span class="mono" style="color:#e2e8f0;">${V.escapeHtml(rec.noiseLevel)}</span> · Flagged areas: <span class="mono" style="color:#e2e8f0;">${rec.flaggedAreas}</span>.
         </p>
       `;

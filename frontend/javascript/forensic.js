@@ -318,6 +318,24 @@
           <div class="kv-row"><span class="kv-key">Report ID</span><span class="kv-val mono">${V.escapeHtml(r.id)} · ${V.escapeHtml(r.durationSec)}</span></div>
         </div>
 
+        <div style="margin-top:14px;">
+          <p style="font-size:12px;font-weight:600;color:#19d3ff;margin-bottom:4px;">
+            What Is Wrong &amp; Different (Why ${V.escapeHtml(r.riskLevel)} Risk)
+          </p>
+          <ul class="reason-list">
+            ${V.buildRiskReasons(r)
+              .map(
+                (pt) => `
+              <li class="reason-item">
+                <span class="reason-dot ${r.riskLevel === 'High' ? 'high' : r.riskLevel === 'Medium' ? 'medium' : 'low'}"></span>
+                <span>${V.escapeHtml(pt)}</span>
+              </li>
+            `,
+              )
+              .join('')}
+          </ul>
+        </div>
+
         <div class="vx-subbox" style="margin-top:14px;font-size:12px;color:#cbd5e1;">
           <strong style="color:#ffffff;">Next Step:</strong> ${V.escapeHtml(r.nextStep)}
         </div>
@@ -375,12 +393,26 @@
             .join('')}
         </div>
 
-        <p style="margin-top:14px;font-size:12px;color:#94a3b8;">
-          Found 1 face photo(s) on the document. Image sharpness: <span class="mono" style="color:#e2e8f0;">${V.escapeHtml(r.sharpness)}</span>; Noise level: <span class="mono" style="color:#e2e8f0;">${V.escapeHtml(r.noiseLevel)}</span>; Areas flagged: <span class="mono" style="color:#e2e8f0;">${r.flaggedAreas}</span>.
-        </p>
+        <div style="margin-top:14px;">
+          <p style="font-size:12px;font-weight:600;color:#19d3ff;margin-bottom:4px;">
+            Visual &amp; Photo Check Summary (2 Key Points)
+          </p>
+          <ul class="reason-list">
+            ${V.buildVisualPoints(r)
+              .map(
+                (pt) => `
+              <li class="reason-item">
+                <span class="reason-dot ${r.riskLevel === 'High' ? 'high' : r.riskLevel === 'Medium' ? 'medium' : 'low'}"></span>
+                <span>${V.escapeHtml(pt)}</span>
+              </li>
+            `,
+              )
+              .join('')}
+          </ul>
+        </div>
 
         <div class="vx-subbox" style="margin-top:12px;font-size:12px;color:#cbd5e1;">
-          <strong style="color:#ffffff;">Face Check:</strong> 1 face photo(s) found. ${r.riskLevel === 'Low' ? 'Portrait alignment verified.' : 'Basic visual scan completed.'}
+          <strong style="color:#ffffff;">Face Check:</strong> 1 face photo found · Sharpness <span class="mono">${V.escapeHtml(r.sharpness)}</span> · Noise <span class="mono">${V.escapeHtml(r.noiseLevel)}</span> · Flagged zones: <span class="mono">${r.flaggedAreas}</span>.
         </div>
       </div>
 
@@ -391,16 +423,19 @@
           <span class="risk-badge risk-medium mono">${V.escapeHtml(r.fileFormat)}</span>
         </div>
 
-        <p style="font-size:12px;font-weight:600;color:#19d3ff;margin-bottom:6px;">Key Warnings</p>
+        <p style="font-size:12px;font-weight:600;color:#19d3ff;margin-bottom:6px;">Easy Visual Signal Chart</p>
+        ${V.buildMetadataChartsHtml(r)}
+
+        <div class="kv-list">
+          <div class="kv-row"><span class="kv-key">Picture Size &amp; Weight</span><span class="kv-val mono">${V.escapeHtml(r.dimensions)} · ${V.escapeHtml(r.fileSizeLabel)}</span></div>
+          <div class="kv-row"><span class="kv-key">Saved Dates in File</span><span class="kv-val mono">${V.escapeHtml(r.exifModified)}</span></div>
+          <div class="kv-row"><span class="kv-key">Camera or App Used</span><span class="kv-val">${V.escapeHtml(r.appDevice)}</span></div>
+        </div>
+
+        <p style="font-size:12px;font-weight:600;color:#19d3ff;margin:14px 0 6px;">Key Warnings</p>
         <ul style="list-style:none;padding:0;margin:0;font-size:12px;color:#cbd5e1;">
           ${warningsHtml}
         </ul>
-
-        <div class="kv-list">
-          <div class="kv-row"><span class="kv-key">Size &amp; Shape</span><span class="kv-val mono">${V.escapeHtml(r.dimensions)} · ${V.escapeHtml(r.fileSizeLabel)}</span></div>
-          <div class="kv-row"><span class="kv-key">Dates in File</span><span class="kv-val mono">${V.escapeHtml(r.exifModified)}</span></div>
-          <div class="kv-row"><span class="kv-key">App / Device</span><span class="kv-val">${V.escapeHtml(r.appDevice)}</span></div>
-        </div>
 
         <div class="pipeline-grid">
           ${(r.checks || [])

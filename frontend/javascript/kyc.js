@@ -328,6 +328,24 @@
 
             <p style="font-size:13px;color:#cbd5e1;line-height:1.55;">${V.escapeHtml(res.summary)}</p>
 
+            <div style="margin-top:14px;">
+              <p style="font-size:12px;font-weight:600;color:#19d3ff;margin-bottom:4px;">
+                Why This Is ${V.escapeHtml(res.riskLevel)} Risk (What Was Found)
+              </p>
+              <ul class="reason-list">
+                ${V.buildRiskReasons(res)
+                  .map(
+                    (pt) => `
+                  <li class="reason-item">
+                    <span class="reason-dot ${res.riskLevel === 'High' ? 'high' : res.riskLevel === 'Medium' ? 'medium' : 'low'}"></span>
+                    <span>${V.escapeHtml(pt)}</span>
+                  </li>
+                `,
+                  )
+                  .join('')}
+              </ul>
+            </div>
+
             <div class="kv-list">
               <div class="kv-row"><span class="kv-key">Subject Name</span><span class="kv-val">${V.escapeHtml(res.subjectName)}</span></div>
               <div class="kv-row"><span class="kv-key">Document Type</span><span class="kv-val">${V.escapeHtml(res.documentType)}</span></div>

@@ -1,3 +1,4 @@
+import os
 import re
 from typing import Dict
 
@@ -17,7 +18,18 @@ def extract_document_text(image_path: str, fallback_name: str = "") -> Dict[str,
     raw_text = ""
     clarity_pct = "78.0%"
 
-    if pytesseract is not None:
+    ext = os.path.splitext(image_path)[1].lower()
+    if ext in {".svg", ".txt"}:
+        try:
+            with open(image_path, "r", encoding="utf-8", errors="ignore") as f:
+                stripped = re.sub(r"<[^>]+>", " ", f.read())
+                raw_text = re.sub(r"\s+", " ", stripped).strip()
+                if raw_text:
+                    clarity_pct = "88.4%"
+        except Exception:
+            raw_text = ""
+
+    if not raw_text and pytesseract is not None and Image is not None:
         try:
             with Image.open(image_path) as img:
                 raw_text = pytesseract.image_to_string(img).strip()

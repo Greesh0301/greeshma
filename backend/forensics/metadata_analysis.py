@@ -24,17 +24,18 @@ def inspect_metadata(image_path: str) -> Dict[str, object]:
     date_info = "Created: Not available | Modified: Current"
     warnings: List[Dict[str, str]] = []
 
-    try:
-        with Image.open(image_path) as img:
-            raw_exif = img.getexif()
-            if raw_exif:
-                tag_map = {ExifTags.TAGS.get(k, k): v for k, v in raw_exif.items()}
-                software = str(tag_map.get("Software", "")).strip()
-                dt = tag_map.get("DateTimeOriginal") or tag_map.get("DateTime")
-                if dt:
-                    date_info = f"Captured: {dt}"
-    except Exception:
-        pass
+    if Image is not None and ExifTags is not None:
+        try:
+            with Image.open(image_path) as img:
+                raw_exif = img.getexif()
+                if raw_exif:
+                    tag_map = {ExifTags.TAGS.get(k, k): v for k, v in raw_exif.items()}
+                    software = str(tag_map.get("Software", "")).strip()
+                    dt = tag_map.get("DateTimeOriginal") or tag_map.get("DateTime")
+                    if dt:
+                        date_info = f"Captured: {dt}"
+        except Exception:
+            pass
 
     lower_sw = software.lower()
     editor_detected = any(sig in lower_sw for sig in EDITING_SOFTWARE_SIGNATURES)

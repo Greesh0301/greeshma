@@ -1,1 +1,1 @@
-"""VERIDEX Python package."""
+# VERIDEX backend package

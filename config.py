@@ -18,7 +18,7 @@ DEMO_SAMPLE_DIR = os.path.join(BASE_DIR, "demo_data", "sample_documents")
 
 GENERATED_REPORTS_DIR = os.path.join(BASE_DIR, "generated_reports")
 
-ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".pdf"}
+ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".pdf", ".svg"}
 MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16 MB
 HOST = "0.0.0.0"
 PORT = int(os.environ.get("PORT", 5000))

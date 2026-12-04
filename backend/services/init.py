@@ -1,1 +1,0 @@
-# VERIDEX services package marker
